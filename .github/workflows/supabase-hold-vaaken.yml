@@ -1,0 +1,21 @@
+# Holder Supabase-prosjektet aktivt, så det ikke settes på pause (gratisplanen pauser etter 7 dager med lite aktivitet).
+# Kjører mandag og torsdag. Kan også startes for hånd under Actions -> "Supabase hold våken" -> "Run workflow".
+name: Supabase hold våken
+on:
+  schedule:
+    - cron: "17 6 * * 1,4"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Spør databasen
+        env:
+          URL: https://nmrevqsxjqtrobxqklfj.supabase.co
+          KEY: sb_publishable_LRYZZcrOH0NnaHDum328dA_0hfB3xge
+        run: |
+          for t in profiles visits; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/rest/v1/$t?select=id&limit=1" -H "apikey: $KEY")
+            echo "$t: $code"
+            [ "$code" = "200" ] || exit 1
+          done
